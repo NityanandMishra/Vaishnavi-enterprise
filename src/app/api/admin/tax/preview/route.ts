@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
       );
     }
     const sellerStateCode = settings.sellerStateCode;
-    const pricingMode = settings?.pricingMode || "EXCLUSIVE";
+    const pricingMode = settings?.pricingMode || "INCLUSIVE";
 
     const result = calculateTax({
       unitPrice: price,

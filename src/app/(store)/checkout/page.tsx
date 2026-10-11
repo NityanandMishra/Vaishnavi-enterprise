@@ -5,6 +5,7 @@ import { getServerSession } from "next-auth";
 import { ArrowLeft, Check, ShieldCheck } from "lucide-react";
 import { authOptions } from "@/lib/nextauth";
 import { getCart, cartTotals, lineItemPrice } from "@/lib/cart";
+import { getPricingMode } from "@/lib/tax/pricing-mode";
 import CheckoutForm from "@/components/store/CheckoutForm";
 
 export const metadata: Metadata = {
@@ -35,7 +36,8 @@ export default async function CheckoutPage() {
     imageUrl: item.product.images[0]?.image.url ?? null,
   }));
 
-  const { subtotal, gst, total } = cartTotals(lines);
+  const { subtotal } = cartTotals(lines);
+  const pricingMode = await getPricingMode();
 
   return (
     <div className="min-h-screen bg-[var(--bg)] pb-16">
@@ -99,8 +101,7 @@ export default async function CheckoutPage() {
         <CheckoutForm
           lines={lines}
           subtotal={subtotal}
-          gst={gst}
-          total={total}
+          pricingMode={pricingMode}
           defaultName={session?.user?.name ?? ""}
         />
       </div>

@@ -15,6 +15,7 @@ import {
 import ProductCard from "@/components/store/ProductCard";
 import CatalogControls from "@/components/store/CatalogControls";
 import Breadcrumbs from "@/components/store/Breadcrumbs";
+import { getPricingMode, priceTaxNote } from "@/lib/tax/pricing-mode";
 
 export const metadata: Metadata = {
   title: "Catalogue Search | Vaishnavi Enterprises",
@@ -76,6 +77,7 @@ export default async function SearchPage({
     }));
 
   const wishlisted = await wishlistedProductIds(products.map((p) => p.id));
+  const taxNote = priceTaxNote(await getPricingMode());
   const hasMore = totalCount > products.length;
 
   const nextShowParams = new URLSearchParams(
@@ -129,6 +131,7 @@ export default async function SearchPage({
                 <div className="cat">
                   {products.map((product) => (
                     <ProductCard
+                      taxNote={taxNote}
                       key={product.id}
                       product={toProductCardData(product, {
                         wishlisted: wishlisted.has(product.id),

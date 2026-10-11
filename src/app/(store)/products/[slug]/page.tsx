@@ -12,6 +12,7 @@ import ProductBuyBox from "@/components/store/ProductBuyBox";
 import ProductInquiryBox from "@/components/store/ProductInquiryBox";
 import ProductCard from "@/components/store/ProductCard";
 import SpecTable from "@/components/store/SpecTable";
+import { getPricingMode, priceTaxNote } from "@/lib/tax/pricing-mode";
 
 export async function generateMetadata({
   params,
@@ -108,6 +109,7 @@ export default async function ProductPage({
   ]);
 
   const relatedWishlisted = await wishlistedProductIds(relatedProducts.map((p) => p.id));
+  const taxNote = priceTaxNote(await getPricingMode());
   const specs = parseSpecs(product.specs);
   const isInquire = product.checkoutMode === "INQUIRE";
 
@@ -225,6 +227,7 @@ export default async function ProductPage({
             />
           ) : (
             <ProductBuyBox
+              taxNote={taxNote}
               productId={product.id}
               productTitle={product.title}
               basePrice={product.basePrice}
@@ -259,6 +262,7 @@ export default async function ProductPage({
           <div className="cat">
             {relatedProducts.map((p) => (
               <ProductCard
+                taxNote={taxNote}
                 key={p.id}
                 product={toProductCardData(p, { wishlisted: relatedWishlisted.has(p.id) })}
               />

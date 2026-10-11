@@ -24,7 +24,6 @@ import {
 import { prisma } from "@/lib/db";
 import { authOptions } from "@/lib/nextauth";
 import { formatINR, ownerWhatsAppUrl } from "@/lib/utils";
-import { GST_RATE } from "@/lib/cart";
 import { cn } from "@/lib/utils";
 import CustomerOrderActions from "@/components/store/CustomerOrderActions";
 
@@ -151,8 +150,12 @@ export default async function OrderDetailPage({ params }: { params: { id: string
   const totalIgst = order.items.reduce((sum, i) => sum + (i.igstAmount ?? 0), 0);
   const totalCess = order.items.reduce((sum, i) => sum + (i.cessAmount ?? 0), 0);
   const totalSnapshotTax = totalCgst + totalSgst + totalIgst + totalCess;
-  const gst = totalSnapshotTax > 0 ? totalSnapshotTax : Math.round(subtotal * GST_RATE);
   const isIntraState = totalIgst === 0 && (totalCgst > 0 || totalSgst > 0);
+  // Tax-inclusive orders (the default) have GST inside the item prices: their total equals
+  // items − discount + shipping. Older tax-exclusive orders had GST added on top.
+  const taxIncluded =
+    Math.abs(subtotal - (order.discountAmount || 0) + (order.shippingCost || 0) - order.totalAmount) < 1;
+  const taxRowPrefix = taxIncluded ? "Includes " : "";
 
   const status = STATUS_LABELS[order.status] ?? {
     label: order.status.replace(/_/g, " "),
@@ -422,7 +425,7 @@ export default async function OrderDetailPage({ params }: { params: { id: string
 
             <dl className="mt-6 pt-4 border-t border-border-base space-y-2 text-xs">
               <div className="flex justify-between">
-                <dt className="text-slate-600">Taxable Subtotal</dt>
+                <dt className="text-slate-600">Items</dt>
                 <dd className="font-mono text-slate-900 font-semibold">{formatINR(subtotal)}</dd>
               </div>
 
@@ -433,37 +436,33 @@ export default async function OrderDetailPage({ params }: { params: { id: string
                 </div>
               )}
 
-              {totalSnapshotTax > 0 ? (
+              {/* Stored GST split; shown as "Includes …" for tax-inclusive orders. No estimates. */}
+              {totalSnapshotTax > 0 && (
                 <>
                   {isIntraState ? (
                     <>
                       <div className="flex justify-between text-slate-600">
-                        <dt>CGST (Central Tax 9%)</dt>
+                        <dt>{taxRowPrefix}CGST (Central Tax)</dt>
                         <dd className="font-mono">{formatINR(totalCgst)}</dd>
                       </div>
                       <div className="flex justify-between text-slate-600">
-                        <dt>SGST (State Tax 9%)</dt>
+                        <dt>{taxRowPrefix}SGST (State Tax)</dt>
                         <dd className="font-mono">{formatINR(totalSgst)}</dd>
                       </div>
                     </>
                   ) : (
                     <div className="flex justify-between text-slate-600">
-                      <dt>IGST (Integrated Tax 18%)</dt>
+                      <dt>{taxRowPrefix}IGST (Integrated Tax)</dt>
                       <dd className="font-mono">{formatINR(totalIgst)}</dd>
                     </div>
                   )}
                   {totalCess > 0 && (
                     <div className="flex justify-between text-slate-600">
-                      <dt>CESS</dt>
+                      <dt>{taxRowPrefix}CESS</dt>
                       <dd className="font-mono">{formatINR(totalCess)}</dd>
                     </div>
                   )}
                 </>
-              ) : (
-                <div className="flex justify-between text-slate-600">
-                  <dt>GST (18% inclusive)</dt>
-                  <dd className="font-mono">{formatINR(gst)}</dd>
-                </div>
               )}
 
               <div className="flex justify-between text-slate-600">
@@ -474,7 +473,12 @@ export default async function OrderDetailPage({ params }: { params: { id: string
               </div>
 
               <div className="flex justify-between pt-3 border-t-2 border-slate-900 text-sm font-bold text-slate-900">
-                <dt>Order Grand Total</dt>
+                <dt>
+                  Order Total
+                  {taxIncluded && (
+                    <span className="block text-[10px] font-medium text-slate-500">Inclusive of all taxes</span>
+                  )}
+                </dt>
                 <dd className="font-mono text-base text-brand-orange-600">
                   {formatINR(order.totalAmount)}
                 </dd>

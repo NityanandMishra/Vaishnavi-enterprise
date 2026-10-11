@@ -777,7 +777,7 @@ export async function createManualOrder(input: CreateManualOrderInput) {
   if (!deliveryStateCode) {
     throw new Error(`Unrecognised delivery state "${shippingAddress.state ?? ""}"; cannot determine GST type`);
   }
-  const pricingMode = (taxSettings?.pricingMode as "EXCLUSIVE" | "INCLUSIVE") || "EXCLUSIVE";
+  const pricingMode = (taxSettings?.pricingMode as "EXCLUSIVE" | "INCLUSIVE") || "INCLUSIVE";
 
   // Check live available stock for each variant (ORD-12 FR-16)
   for (const item of items) {

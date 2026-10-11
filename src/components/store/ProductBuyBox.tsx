@@ -56,6 +56,7 @@ export type BuyBoxVariant = {
 };
 
 interface ProductBuyBoxProps {
+  taxNote: string; // from Tax Settings pricing mode
   productId: string;
   productTitle: string;
   basePrice: number;
@@ -83,6 +84,7 @@ function matchesChoices(v: BuyBoxVariant, choices: Record<string, string>) {
 }
 
 export default function ProductBuyBox({
+  taxNote,
   productId,
   productTitle,
   basePrice,
@@ -331,7 +333,7 @@ export default function ProductBuyBox({
             {hasDiscount ? `You save ${formatINR(savings)}` : "Direct distributor price"}
           </span>
           <span>·</span>
-          <span>Price includes 18% GST (Tax invoice provided)</span>
+          <span>{taxNote} · GST invoice provided</span>
         </div>
       </div>
 

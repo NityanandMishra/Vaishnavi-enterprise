@@ -132,7 +132,7 @@ export async function GET(req: NextRequest) {
       );
     }
     const sellerStateCode = settings.sellerStateCode;
-    const pricingMode = settings?.pricingMode || "EXCLUSIVE";
+    const pricingMode = settings?.pricingMode || "INCLUSIVE";
 
     const taxResult = calculateTax({
       unitPrice: price,

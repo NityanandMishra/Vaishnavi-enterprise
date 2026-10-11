@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ArrowLeft, ArrowRight, ShoppingCart, ShieldCheck, Truck, Banknote } from "lucide-react";
 import { getCart, cartTotals, lineItemPrice } from "@/lib/cart";
 import { formatINR } from "@/lib/utils";
+import { getPricingMode, priceTaxNote } from "@/lib/tax/pricing-mode";
 import CartLineItem, { type CartLine } from "@/components/store/CartLineItem";
 import EmptyState from "@/components/store/EmptyState";
 
@@ -32,10 +33,15 @@ export default async function CartPage() {
       quantity: item.quantity,
       price: lineItemPrice(item.product.basePrice, item.variant?.price),
       imageUrl: item.product.images[0]?.image.url ?? null,
+      inStock:
+        item.product.stockMode !== "TRACKED" || !item.variant || item.variant.stock >= item.quantity,
+      leadDays: item.product.sourcingLeadDays ?? item.product.category?.sourcingLeadDays ?? 5,
     }));
 
-  const { subtotal, gst, total } = cartTotals(lines);
-  const isFreeDelivery = total >= 999;
+  // Web orders are not charged delivery (placeOrder sets shippingCost 0), so none is shown.
+  const { subtotal, total } = cartTotals(lines);
+  const pricingMode = await getPricingMode();
+  const taxNote = priceTaxNote(pricingMode);
 
   if (lines.length === 0) {
     return (
@@ -73,7 +79,7 @@ export default async function CartPage() {
         {/* Line Items */}
         <div className="space-y-4">
           {lines.map((line) => (
-            <CartLineItem key={line.id} line={line} />
+            <CartLineItem key={line.id} line={line} taxNote={taxNote} />
           ))}
         </div>
 
@@ -86,33 +92,28 @@ export default async function CartPage() {
 
             <dl className="space-y-3 text-sm">
               <div className="flex justify-between">
-                <dt className="text-[var(--fg-muted)]">Items Subtotal (Excl. Tax)</dt>
+                <dt className="text-[var(--fg-muted)]">Items ({lines.reduce((n, l) => n + l.quantity, 0)})</dt>
                 <dd className="font-semibold text-[var(--fg)] fig">{formatINR(subtotal)}</dd>
               </div>
 
               <div className="flex justify-between">
-                <dt className="text-[var(--fg-muted)]">GST (18% Input Tax Credit)</dt>
-                <dd className="font-semibold text-[var(--fg)] fig">{formatINR(gst)}</dd>
+                <dt className="text-[var(--fg-muted)]">Delivery</dt>
+                <dd className="font-bold text-[var(--ok)]">FREE</dd>
               </div>
 
-              <div className="flex justify-between">
-                <dt className="text-[var(--fg-muted)]">Delivery Fee</dt>
-                <dd className="font-bold text-[var(--ok)]">
-                  {isFreeDelivery ? "FREE" : "₹49"}
-                </dd>
-              </div>
-
-              {!isFreeDelivery && (
-                <div className="text-xs text-[var(--fg-quiet)] bg-[var(--mortar)] p-2 rounded">
-                  Add items worth {formatINR(999 - total)} more for <b>FREE Shipping</b>
+              {pricingMode === "EXCLUSIVE" && (
+                <div className="flex justify-between">
+                  <dt className="text-[var(--fg-muted)]">GST</dt>
+                  <dd className="text-xs text-[var(--fg-muted)]">Added per item at checkout</dd>
                 </div>
               )}
 
               <div className="flex justify-between items-baseline pt-4 border-t border-[var(--line-soft)]">
-                <dt className="text-base font-extrabold text-[var(--fg)]">To Pay</dt>
-                <dd className="text-xl font-extrabold text-[var(--fg)] fig">
-                  {formatINR(total + (isFreeDelivery ? 0 : 49))}
-                </dd>
+                <dt className="text-base font-extrabold text-[var(--fg)]">
+                  Order Total
+                  <span className="block text-xs font-medium text-[var(--fg-quiet)]">{taxNote}</span>
+                </dt>
+                <dd className="text-xl font-extrabold text-[var(--fg)] fig">{formatINR(total)}</dd>
               </div>
             </dl>
 
