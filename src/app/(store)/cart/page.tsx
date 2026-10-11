@@ -87,12 +87,12 @@ export default async function CartPage() {
             <dl className="space-y-3 text-sm">
               <div className="flex justify-between">
                 <dt className="text-[var(--fg-muted)]">Items Subtotal (Excl. Tax)</dt>
-                <dd className="font-semibold text-[var(--fg)] fig">₹{formatINR(subtotal)}</dd>
+                <dd className="font-semibold text-[var(--fg)] fig">{formatINR(subtotal)}</dd>
               </div>
 
               <div className="flex justify-between">
                 <dt className="text-[var(--fg-muted)]">GST (18% Input Tax Credit)</dt>
-                <dd className="font-semibold text-[var(--fg)] fig">₹{formatINR(gst)}</dd>
+                <dd className="font-semibold text-[var(--fg)] fig">{formatINR(gst)}</dd>
               </div>
 
               <div className="flex justify-between">
@@ -104,14 +104,14 @@ export default async function CartPage() {
 
               {!isFreeDelivery && (
                 <div className="text-xs text-[var(--fg-quiet)] bg-[var(--mortar)] p-2 rounded">
-                  Add items worth ₹{formatINR(999 - total)} more for <b>FREE Shipping</b>
+                  Add items worth {formatINR(999 - total)} more for <b>FREE Shipping</b>
                 </div>
               )}
 
               <div className="flex justify-between items-baseline pt-4 border-t border-[var(--line-soft)]">
                 <dt className="text-base font-extrabold text-[var(--fg)]">To Pay</dt>
                 <dd className="text-xl font-extrabold text-[var(--fg)] fig">
-                  ₹{formatINR(total + (isFreeDelivery ? 0 : 49))}
+                  {formatINR(total + (isFreeDelivery ? 0 : 49))}
                 </dd>
               </div>
             </dl>

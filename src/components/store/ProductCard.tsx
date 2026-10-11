@@ -135,8 +135,8 @@ export default function ProductCard({
             <span className="ask">Price on request</span>
           ) : (
             <>
-              <span className="now fig">₹{formatINR(product.basePrice)}</span>
-              {hasDiscount && <span className="was fig">₹{formatINR(product.mrp!)}</span>}
+              <span className="now fig">{formatINR(product.basePrice)}</span>
+              {hasDiscount && <span className="was fig">{formatINR(product.mrp!)}</span>}
             </>
           )}
         </div>
@@ -146,7 +146,7 @@ export default function ProductCard({
           {isInquire ? (
             "Rate confirmed today"
           ) : hasDiscount ? (
-            `Save ₹${formatINR(product.mrp! - product.basePrice)}`
+            `Save ${formatINR(product.mrp! - product.basePrice)}`
           ) : (
             <span style={{ color: "var(--fg-quiet)", fontWeight: 500 }}>Price includes GST</span>
           )}

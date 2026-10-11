@@ -109,13 +109,13 @@ export default function CartLineItem({ line }: { line: CartLine }) {
           <div className="flex items-center gap-2">
             <QuantityStepper value={quantity} onChange={changeQuantity} disabled={isPending} />
             <span className="text-xs text-[var(--fg-quiet)]">
-              @ ₹{formatINR(line.price)} / unit
+              @ {formatINR(line.price)} / unit
             </span>
           </div>
 
           <div className="text-right">
             <span className="text-base sm:text-lg font-extrabold text-[var(--fg)] fig block">
-              ₹{formatINR(line.price * quantity)}
+              {formatINR(line.price * quantity)}
             </span>
             <span className="text-[11px] text-[var(--fg-quiet)]">Excl. GST</span>
           </div>

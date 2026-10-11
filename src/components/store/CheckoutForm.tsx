@@ -234,7 +234,7 @@ export default function CheckoutForm({
               </p>
             </div>
             <p className="text-sm font-bold text-[var(--fg)] whitespace-nowrap fig">
-              ₹{formatINR(line.price * line.quantity)}
+              {formatINR(line.price * line.quantity)}
             </p>
           </li>
         ))}
@@ -297,13 +297,13 @@ export default function CheckoutForm({
       <dl className="space-y-2.5 text-sm pt-4 border-t border-[var(--line-soft)]">
         <div className="flex justify-between">
           <dt className="text-[var(--fg-muted)]">Subtotal</dt>
-          <dd className="font-semibold text-[var(--fg)] fig">₹{formatINR(subtotal)}</dd>
+          <dd className="font-semibold text-[var(--fg)] fig">{formatINR(subtotal)}</dd>
         </div>
 
         {appliedCoupon && (
           <div className="flex justify-between text-[var(--ok)] font-medium">
             <dt>Coupon Discount ({appliedCoupon.code})</dt>
-            <dd className="font-bold fig">-₹{formatINR(discountAmount)}</dd>
+            <dd className="font-bold fig">-{formatINR(discountAmount)}</dd>
           </div>
         )}
 
@@ -317,13 +317,13 @@ export default function CheckoutForm({
 
         <div className="flex justify-between">
           <dt className="text-[var(--fg-muted)]">GST (18% included)</dt>
-          <dd className="font-semibold text-[var(--fg)] fig">₹{formatINR(dynamicGst)}</dd>
+          <dd className="font-semibold text-[var(--fg)] fig">{formatINR(dynamicGst)}</dd>
         </div>
 
         <div className="flex justify-between pt-3 border-t border-[var(--line-soft)] items-baseline">
           <dt className="text-base font-bold text-[var(--fg)]">Total Payable</dt>
           <dd className="text-2xl font-black text-[var(--fg)] fig tracking-tight">
-            ₹{formatINR(dynamicTotal)}
+            {formatINR(dynamicTotal)}
           </dd>
         </div>
       </dl>
@@ -628,7 +628,7 @@ export default function CheckoutForm({
             Total to Pay
           </span>
           <span className="text-xl font-black text-[var(--fg)] fig">
-            ₹{formatINR(dynamicTotal)}
+            {formatINR(dynamicTotal)}
           </span>
         </div>
         {placeOrderButton}
