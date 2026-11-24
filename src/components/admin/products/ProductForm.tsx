@@ -234,7 +234,8 @@ export default function ProductForm({
   }, [categories, categoryId]);
 
   // Inherited HSN code
-  const inheritedHsn = selectedCategory?.hsnCode || "8541";
+  // From the category's HSN mapping (getFormMetadata); empty when the category has none
+  const inheritedHsn = selectedCategory?.hsnCode || "";
   const activeHsn = isHsnOverridden ? hsnCodeOverride : inheritedHsn;
 
   // ─── AUTO-SLUG GENERATION ────────────────────────────────────────────────
@@ -761,7 +762,7 @@ export default function ProductForm({
                     URL Slug <span className="text-[var(--color-danger)]">*</span>
                   </span>
                   <span className="text-[11px] font-normal text-[var(--color-fg-muted)]">
-                    vaishnavi.com/product/<strong>{slug || "your-slug"}</strong>
+                    vaishnavi.com/products/<strong>{slug || "your-slug"}</strong>
                   </span>
                 </label>
                 <input
@@ -1063,15 +1064,26 @@ export default function ProductForm({
                         }}
                         className="text-[var(--text-xs)] text-[var(--color-fg-muted)] hover:underline"
                       >
-                        Revert to category ({inheritedHsn})
+                        Revert to category ({inheritedHsn || "none mapped"})
                       </button>
                     </div>
                   ) : (
                     <div className="flex items-center gap-2">
-                      <span className="px-3 py-1.5 rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] border border-[var(--color-border)] text-[var(--text-xs)] font-mono text-[var(--color-fg)]">
-                        {inheritedHsn} · {selectedCategory?.gstRate || 18}% GST · inherited from{" "}
-                        {selectedCategory?.name || "Category"}
-                      </span>
+                      {!selectedCategory ? (
+                        <span className="text-[var(--text-xs)] text-[var(--color-fg-muted)]">
+                          Choose a category to inherit its HSN code
+                        </span>
+                      ) : inheritedHsn ? (
+                        <span className="px-3 py-1.5 rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] border border-[var(--color-border)] text-[var(--text-xs)] font-mono text-[var(--color-fg)]">
+                          {inheritedHsn} ·{" "}
+                          {selectedCategory.gstRate != null ? `${selectedCategory.gstRate}% GST` : "slab rate (by price)"}{" "}
+                          · inherited from {selectedCategory.name}
+                        </span>
+                      ) : (
+                        <span className="px-3 py-1.5 rounded-[var(--radius-md)] bg-amber-50 border border-amber-200 text-[var(--text-xs)] text-amber-800">
+                          No HSN code mapped to {selectedCategory.name}. Map one under Tax &amp; HSN, or override.
+                        </span>
+                      )}
                       <button
                         type="button"
                         onClick={() => setIsHsnOverridden(true)}
@@ -1531,7 +1543,7 @@ export default function ProductForm({
                     {metaTitle || title || "Product Title"} — Vaishnavi Enterprises
                   </p>
                   <p className="text-[11px] text-green-700 truncate font-mono">
-                    https://vaishnavi.com/product/{slug || "cotton-kurta-set"}
+                    https://vaishnavi.com/products/{slug || "your-slug"}
                   </p>
                   <p className="text-[12px] text-[var(--color-fg-muted)] line-clamp-2 mt-0.5">
                     {metaDescription || shortDescription || description || "No description preview available."}
