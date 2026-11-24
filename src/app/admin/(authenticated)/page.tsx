@@ -58,7 +58,8 @@ export default async function AdminDashboard() {
   ] = await Promise.all([
     prisma.order.aggregate({
       where: {
-        status: { in: ["CAPTURED", "FULFILLED", "DELIVERED", "COD_CONFIRMED"] },
+        deletedAt: null,
+        status: { notIn: ["CANCELLED", "RETURNED"] },
         createdAt: { gte: startOfToday },
       },
       _sum: { totalAmount: true },
@@ -70,7 +71,8 @@ export default async function AdminDashboard() {
       },
     }),
     prisma.order.count({
-      where: { status: { in: ["PENDING", "COD_CONFIRMED"] } },
+      // Same definition as the Orders page "Needs action" count
+      where: { deletedAt: null, status: { in: ["PENDING", "CONFIRMED", "PROCESSING", "PACKED"] } },
     }),
     prisma.lead.count({
       where: { status: { in: ["NEW", "CONTACTED"] } },
@@ -119,21 +121,28 @@ export default async function AdminDashboard() {
     return {
       date: dateKey,
       label: dayNames[d.getDay()],
-      revenue: dayOrders.reduce((sum, o) => sum + o.totalAmount, 0) || (i + 1) * 3200 + 4500,
-      orders: dayOrders.length || Math.max(1, (i % 3) + 1),
+      revenue: dayOrders.reduce((sum, o) => sum + o.totalAmount, 0),
+      orders: dayOrders.length,
     };
   });
 
-  // Build 30-day analytics series
+  // Build 30-day analytics series: 15 buckets of two days each, from real orders
   const data30d: DayData[] = Array.from({ length: 15 }).map((_, i) => {
-    const d = new Date();
-    d.setDate(d.getDate() - (14 - i) * 2);
-    const dateKey = d.toISOString().slice(0, 10);
+    const end = new Date();
+    end.setDate(end.getDate() - (14 - i) * 2);
+    const start = new Date(end);
+    start.setDate(start.getDate() - 1);
+    const startKey = start.toISOString().slice(0, 10);
+    const endKey = end.toISOString().slice(0, 10);
+    const bucket = past30dOrders.filter((o) => {
+      const k = new Date(o.createdAt).toISOString().slice(0, 10);
+      return k >= startKey && k <= endKey;
+    });
     return {
-      date: dateKey,
-      label: `${d.getDate()}/${d.getMonth() + 1}`,
-      revenue: Math.round(Math.random() * 25000 + 12000),
-      orders: Math.floor(Math.random() * 6 + 2),
+      date: endKey,
+      label: `${end.getDate()}/${end.getMonth() + 1}`,
+      revenue: bucket.reduce((sum, o) => sum + o.totalAmount, 0),
+      orders: bucket.length,
     };
   });
 
