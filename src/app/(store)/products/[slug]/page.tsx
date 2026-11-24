@@ -1,5 +1,6 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
+import { STAFF_ROLES } from "@/lib/api-guard";
 import { getServerSession } from "next-auth";
 import { ShieldCheck, Truck, Clock, Award, CheckCircle2, FileCheck } from "lucide-react";
 import { prisma } from "@/lib/db";
@@ -23,7 +24,10 @@ export async function generateMetadata({
     (await prisma.product.findUnique({ where: { slug: params.slug } })) ||
     (await prisma.product.findUnique({ where: { id: params.slug } }));
 
-  if (!product) return { title: "Product not found" };
+  // Never leak the name of a deleted or unpublished product in the <title>
+  if (!product || product.deletedAt || product.status !== "ACTIVE") {
+    return { title: "Product not found" };
+  }
 
   return {
     title: `${product.title} — Vaishnavi Enterprises`,
@@ -86,8 +90,17 @@ export default async function ProductPage({
 
   if (!product || product.deletedAt) notFound();
 
+  // Legacy UUID links: one canonical URL per product
+  if (product.slug && params.slug !== product.slug) {
+    permanentRedirect(`/products/${product.slug}`);
+  }
+
   const session = await getServerSession(authOptions);
   const userId = (session?.user as { id?: string } | undefined)?.id;
+  const role = (session?.user as { role?: string } | undefined)?.role;
+
+  // Drafts, inactive and archived products are hidden from customers; staff can still preview them
+  if (product.status !== "ACTIVE" && !(role && STAFF_ROLES.includes(role))) notFound();
 
   const [relatedProducts, userWishlist] = await Promise.all([
     prisma.product.findMany({
