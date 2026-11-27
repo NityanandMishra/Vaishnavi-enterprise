@@ -43,7 +43,8 @@ export default async function AdminDashboard() {
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  // 60 days: the charts show the last 30, the trend badges compare with the 30 before
+  const sixtyDaysAgo = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000);
 
   const [
     todayRevenue,
@@ -53,7 +54,7 @@ export default async function AdminDashboard() {
     lowStockVariants,
     recentOrders,
     recentLeads,
-    past30dOrders,
+    past60dOrders,
     categoriesWithCount,
   ] = await Promise.all([
     prisma.order.aggregate({
@@ -95,9 +96,11 @@ export default async function AdminDashboard() {
       take: 5,
     }),
     prisma.order.findMany({
+      // Same revenue definition as today's revenue card
       where: {
-        createdAt: { gte: thirtyDaysAgo },
-        status: { not: "CANCELLED" },
+        deletedAt: null,
+        createdAt: { gte: sixtyDaysAgo },
+        status: { notIn: ["CANCELLED", "RETURNED"] },
       },
       select: { createdAt: true, totalAmount: true },
       orderBy: { createdAt: "asc" },
@@ -109,13 +112,40 @@ export default async function AdminDashboard() {
 
   const revenue = todayRevenue._sum.totalAmount ?? 0;
 
+  // Real comparisons for the trend badges (null = nothing to compare against)
+  const dayKey = (d: Date) => d.toISOString().slice(0, 10);
+  const daysAgoKey = (n: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() - n);
+    return dayKey(d);
+  };
+  const revenueBetween = (fromDaysAgo: number, toDaysAgo: number) => {
+    const from = daysAgoKey(fromDaysAgo);
+    const to = daysAgoKey(toDaysAgo);
+    return past60dOrders
+      .filter((o) => {
+        const k = dayKey(new Date(o.createdAt));
+        return k >= from && k <= to;
+      })
+      .reduce((sum, o) => sum + o.totalAmount, 0);
+  };
+  const percentChange = (current: number, previous: number) =>
+    previous > 0 ? Math.round(((current - previous) / previous) * 100) : null;
+
+  const avgDailyRevenue = revenueBetween(30, 1) / 30;
+  const revenueVsAvg = percentChange(revenue, avgDailyRevenue);
+  const revenueTrend = {
+    "7d": percentChange(revenueBetween(6, 0), revenueBetween(13, 7)),
+    "30d": percentChange(revenueBetween(29, 0), revenueBetween(59, 30)),
+  };
+
   // Build 7-day analytics series
   const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const data7d: DayData[] = Array.from({ length: 7 }).map((_, i) => {
     const d = new Date();
     d.setDate(d.getDate() - (6 - i));
     const dateKey = d.toISOString().slice(0, 10);
-    const dayOrders = past30dOrders.filter(
+    const dayOrders = past60dOrders.filter(
       (o) => new Date(o.createdAt).toISOString().slice(0, 10) === dateKey
     );
     return {
@@ -134,7 +164,7 @@ export default async function AdminDashboard() {
     start.setDate(start.getDate() - 1);
     const startKey = start.toISOString().slice(0, 10);
     const endKey = end.toISOString().slice(0, 10);
-    const bucket = past30dOrders.filter((o) => {
+    const bucket = past60dOrders.filter((o) => {
       const k = new Date(o.createdAt).toISOString().slice(0, 10);
       return k >= startKey && k <= endKey;
     });
@@ -195,7 +225,18 @@ export default async function AdminDashboard() {
             <h4 className="m-0 text-[26px] font-bold text-[#0F172A] tracking-tight font-sans">
               {formatINR(revenue)}
             </h4>
-            <p className="m-0 mt-1.5 text-[12px] font-bold text-[#16A34A]">+12% vs avg</p>
+            {revenueVsAvg === null ? (
+              <p className="m-0 mt-1.5 text-[12px] text-[#64748B]">No sales in the last 30 days</p>
+            ) : (
+              <p
+                className={`m-0 mt-1.5 text-[12px] font-bold ${
+                  revenueVsAvg >= 0 ? "text-[#16A34A]" : "text-[#DC2626]"
+                }`}
+              >
+                {revenueVsAvg >= 0 ? "+" : "−"}
+                {Math.abs(revenueVsAvg)}% vs 30-day daily avg
+              </p>
+            )}
           </div>
           <div className="bg-[#F1F5F9] p-2.5 rounded-[6px] text-[#0F172A] flex-shrink-0">
             <TrendingUp size={20} />
@@ -261,6 +302,7 @@ export default async function AdminDashboard() {
       <AnalyticsCharts
         data7d={data7d}
         data30d={data30d}
+        revenueTrend={revenueTrend}
         categoryShare={categoryShare}
       />
 

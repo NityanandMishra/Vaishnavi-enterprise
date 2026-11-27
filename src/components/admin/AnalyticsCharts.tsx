@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { TrendingUp, ShoppingBag, ArrowUpRight, DollarSign, Calendar } from "lucide-react";
+import { TrendingUp, TrendingDown, ShoppingBag, ArrowUpRight, DollarSign, Calendar } from "lucide-react";
 import { formatINR } from "@/lib/utils";
 
 export interface DayData {
@@ -21,14 +21,18 @@ export interface CategoryShare {
 export default function AnalyticsCharts({
   data7d,
   data30d,
+  revenueTrend,
   categoryShare,
 }: {
   data7d: DayData[];
   data30d: DayData[];
+  /** % change in revenue vs the previous period of the same length; null when that period had no sales */
+  revenueTrend: { "7d": number | null; "30d": number | null };
   categoryShare: CategoryShare[];
 }) {
   const [range, setRange] = useState<"7d" | "30d">("7d");
   const [activePoint, setActivePoint] = useState<DayData | null>(null);
+  const trend = revenueTrend[range];
 
   const activeData = range === "7d" ? data7d : data30d;
   const maxRevenue = Math.max(...activeData.map((d) => d.revenue), 1000);
@@ -74,15 +78,25 @@ export default function AnalyticsCharts({
               <span className="text-[var(--text-xs)] font-bold uppercase tracking-wider text-[var(--color-fg-muted)]">
                 Sales & Revenue Analytics
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                <TrendingUp size={12} /> +18.4% vs last period
-              </span>
+              {trend !== null && (
+                <span
+                  className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded border ${
+                    trend >= 0
+                      ? "text-emerald-700 bg-emerald-50 border-emerald-200"
+                      : "text-red-700 bg-red-50 border-red-200"
+                  }`}
+                >
+                  {trend >= 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                  {trend >= 0 ? "+" : "−"}
+                  {Math.abs(trend)}% vs previous {range === "7d" ? "7 days" : "30 days"}
+                </span>
+              )}
             </div>
             <p className="text-2xl font-black text-[var(--color-fg)] font-mono mt-1">
               {formatINR(totalRevenue)}
             </p>
             <p className="text-[var(--text-xs)] text-[var(--color-fg-subtle)]">
-              {totalOrders} completed orders across {range === "7d" ? "last 7 days" : "last 30 days"}
+              {totalOrders} orders (excl. cancelled and returned) across {range === "7d" ? "last 7 days" : "last 30 days"}
             </p>
           </div>
 
