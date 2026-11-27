@@ -3,7 +3,7 @@ import { getFormMetadata } from "../actions";
 import ProductForm from "@/components/admin/products/ProductForm";
 
 export const metadata = {
-  title: "New Product | Vaishnavi Enterprises Admin",
+  title: "New Product",
 };
 
 export default async function NewProductPage() {

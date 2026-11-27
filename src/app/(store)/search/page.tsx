@@ -18,7 +18,7 @@ import Breadcrumbs from "@/components/store/Breadcrumbs";
 import { getPricingMode, priceTaxNote } from "@/lib/tax/pricing-mode";
 
 export const metadata: Metadata = {
-  title: "Catalogue Search | Vaishnavi Enterprises",
+  title: "Catalogue Search",
   description: "Search authentic electrical switchgear, wires, fans, inverters, and solar hardware.",
 };
 

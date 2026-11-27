@@ -10,7 +10,7 @@ import Breadcrumbs from "@/components/store/Breadcrumbs";
 import { getPricingMode, priceTaxNote } from "@/lib/tax/pricing-mode";
 
 export const metadata: Metadata = {
-  title: "Your Saved Hardware | Vaishnavi Enterprises",
+  title: "Your Saved Hardware",
   description: "Saved trade products and electrical hardware for future reference.",
 };
 

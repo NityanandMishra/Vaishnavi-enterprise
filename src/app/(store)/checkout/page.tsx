@@ -9,7 +9,7 @@ import { getPricingMode } from "@/lib/tax/pricing-mode";
 import CheckoutForm from "@/components/store/CheckoutForm";
 
 export const metadata: Metadata = {
-  title: "Checkout — Direct Commercial Dispatch | Vaishnavi Enterprises",
+  title: "Checkout — Direct Commercial Dispatch",
   description: "Secure trade checkout for electrical equipment, solar hardware, and industrial supplies.",
 };
 

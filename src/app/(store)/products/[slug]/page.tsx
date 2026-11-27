@@ -30,7 +30,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${product.title} — Vaishnavi Enterprises`,
+    title: product.title,
     description:
       product.shortDescription ||
       product.description.slice(0, 160) ||

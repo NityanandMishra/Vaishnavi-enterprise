@@ -8,7 +8,7 @@ import CartLineItem, { type CartLine } from "@/components/store/CartLineItem";
 import EmptyState from "@/components/store/EmptyState";
 
 export const metadata: Metadata = {
-  title: "Your Shopping Cart — Vaishnavi Enterprises",
+  title: "Your Shopping Cart",
 };
 
 /**

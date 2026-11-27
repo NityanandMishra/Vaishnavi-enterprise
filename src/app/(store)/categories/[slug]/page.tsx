@@ -31,7 +31,7 @@ export async function generateMetadata({
   });
   if (!category) return { title: "Category not found" };
   return {
-    title: `${category.name} — Vaishnavi Enterprises`,
+    title: category.name,
     description: category.description ?? `Browse ${category.name} at trade distributor prices.`,
   };
 }
