@@ -88,7 +88,7 @@ export default async function TaxPreviewPage() {
   });
 
   const sellerStateCode = settings?.sellerStateCode || "";
-  const pricingMode = settings?.pricingMode || "EXCLUSIVE";
+  const pricingMode = settings?.pricingMode || "INCLUSIVE";
 
   return (
     <TaxPreviewCalculator

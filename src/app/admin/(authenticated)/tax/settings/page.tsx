@@ -40,7 +40,7 @@ export default async function TaxSettingsPage() {
     settings = await prisma.taxSettings.create({
       data: {
         // Seller identity starts empty; it must be entered in Tax Settings before invoicing.
-        pricingMode: "EXCLUSIVE",
+        pricingMode: "INCLUSIVE",
       },
       include: {
         defaultHsn: {

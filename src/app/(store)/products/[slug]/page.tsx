@@ -1,5 +1,6 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
+import { STAFF_ROLES } from "@/lib/api-guard";
 import { getServerSession } from "next-auth";
 import { ShieldCheck, Truck, Clock, Award, CheckCircle2, FileCheck } from "lucide-react";
 import { prisma } from "@/lib/db";
@@ -12,6 +13,7 @@ import ProductBuyBox from "@/components/store/ProductBuyBox";
 import ProductInquiryBox from "@/components/store/ProductInquiryBox";
 import ProductCard from "@/components/store/ProductCard";
 import SpecTable from "@/components/store/SpecTable";
+import { getPricingMode, priceTaxNote } from "@/lib/tax/pricing-mode";
 
 export async function generateMetadata({
   params,
@@ -22,10 +24,13 @@ export async function generateMetadata({
     (await prisma.product.findUnique({ where: { slug: params.slug } })) ||
     (await prisma.product.findUnique({ where: { id: params.slug } }));
 
-  if (!product) return { title: "Product not found" };
+  // Never leak the name of a deleted or unpublished product in the <title>
+  if (!product || product.deletedAt || product.status !== "ACTIVE") {
+    return { title: "Product not found" };
+  }
 
   return {
-    title: `${product.title} — Vaishnavi Enterprises`,
+    title: product.title,
     description:
       product.shortDescription ||
       product.description.slice(0, 160) ||
@@ -85,8 +90,17 @@ export default async function ProductPage({
 
   if (!product || product.deletedAt) notFound();
 
+  // Legacy UUID links: one canonical URL per product
+  if (product.slug && params.slug !== product.slug) {
+    permanentRedirect(`/products/${product.slug}`);
+  }
+
   const session = await getServerSession(authOptions);
   const userId = (session?.user as { id?: string } | undefined)?.id;
+  const role = (session?.user as { role?: string } | undefined)?.role;
+
+  // Drafts, inactive and archived products are hidden from customers; staff can still preview them
+  if (product.status !== "ACTIVE" && !(role && STAFF_ROLES.includes(role))) notFound();
 
   const [relatedProducts, userWishlist] = await Promise.all([
     prisma.product.findMany({
@@ -108,6 +122,7 @@ export default async function ProductPage({
   ]);
 
   const relatedWishlisted = await wishlistedProductIds(relatedProducts.map((p) => p.id));
+  const taxNote = priceTaxNote(await getPricingMode());
   const specs = parseSpecs(product.specs);
   const isInquire = product.checkoutMode === "INQUIRE";
 
@@ -225,6 +240,7 @@ export default async function ProductPage({
             />
           ) : (
             <ProductBuyBox
+              taxNote={taxNote}
               productId={product.id}
               productTitle={product.title}
               basePrice={product.basePrice}
@@ -259,6 +275,7 @@ export default async function ProductPage({
           <div className="cat">
             {relatedProducts.map((p) => (
               <ProductCard
+                taxNote={taxNote}
                 key={p.id}
                 product={toProductCardData(p, { wishlisted: relatedWishlisted.has(p.id) })}
               />

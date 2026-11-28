@@ -92,13 +92,12 @@ export function lineItemPrice(basePrice: number, variantPrice: number | null | u
   return variantPrice ?? basePrice;
 }
 
-export const GST_RATE = 0.18;
-
 export function cartTotals(
   items: { quantity: number; price: number }[],
   shippingCost = 0
 ) {
+  // No flat GST estimate: each item has its own HSN rate. Prices are tax-inclusive by
+  // default, and the exact split is computed at order placement and shown on the invoice.
   const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
-  const gst = Math.round(subtotal * GST_RATE);
-  return { subtotal, gst, shippingCost, total: subtotal + gst + shippingCost };
+  return { subtotal, shippingCost, total: subtotal + shippingCost };
 }

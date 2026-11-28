@@ -68,7 +68,7 @@ export default function TaxSettingsForm({
   const setSellerField = (key: keyof typeof seller) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setSeller((prev) => ({ ...prev, [key]: e.target.value }));
   const [pricingMode, setPricingMode] = useState<"EXCLUSIVE" | "INCLUSIVE">(
-    (initialSettings.pricingMode as any) || "EXCLUSIVE"
+    (initialSettings.pricingMode as any) || "INCLUSIVE"
   );
   const [defaultHsnId, setDefaultHsnId] = useState<string>(
     initialSettings.defaultHsnId || ""

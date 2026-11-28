@@ -6,6 +6,7 @@ import { ImageOff, Clock, CheckCircle2, AlertCircle } from "lucide-react";
 import { cn, formatINR } from "@/lib/utils";
 import type { StockState } from "./StockBadge";
 import WishlistHeartButton from "./WishlistHeartButton";
+import { DEFAULT_PRICING_MODE, priceTaxNote } from "@/lib/tax/pricing-labels";
 
 export type ProductCardData = {
   id: string;
@@ -50,10 +51,12 @@ export default function ProductCard({
   product,
   action = "view",
   className,
+  taxNote = priceTaxNote(DEFAULT_PRICING_MODE),
 }: {
   product: ProductCardData;
   action?: CardAction;
   className?: string;
+  taxNote?: string; // from Tax Settings pricing mode
 }) {
   const isInquire = product.checkoutMode === "INQUIRE";
   const hasDiscount = typeof product.mrp === "number" && product.mrp > product.basePrice;
@@ -135,8 +138,8 @@ export default function ProductCard({
             <span className="ask">Price on request</span>
           ) : (
             <>
-              <span className="now fig">₹{formatINR(product.basePrice)}</span>
-              {hasDiscount && <span className="was fig">₹{formatINR(product.mrp!)}</span>}
+              <span className="now fig">{formatINR(product.basePrice)}</span>
+              {hasDiscount && <span className="was fig">{formatINR(product.mrp!)}</span>}
             </>
           )}
         </div>
@@ -146,9 +149,9 @@ export default function ProductCard({
           {isInquire ? (
             "Rate confirmed today"
           ) : hasDiscount ? (
-            `Save ₹${formatINR(product.mrp! - product.basePrice)}`
+            `Save ${formatINR(product.mrp! - product.basePrice)}`
           ) : (
-            <span style={{ color: "var(--fg-quiet)", fontWeight: 500 }}>Price includes GST</span>
+            <span style={{ color: "var(--fg-quiet)", fontWeight: 500 }}>{taxNote}</span>
           )}
         </div>
 

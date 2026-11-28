@@ -320,7 +320,7 @@ export default function ProductQuickViewDrawer({
             <div className="p-2.5 rounded bg-[var(--color-surface-sunken)]">
               <dt className="text-[var(--color-fg-muted)] text-[10px]">HSN Tax Code</dt>
               <dd className="font-mono font-semibold text-[var(--color-fg)] mt-0.5">
-                {product.hsnCode || product.category?.hsnCode || "8541"}
+                {product.hsnCode || "From category mapping"}
               </dd>
             </div>
           </dl>

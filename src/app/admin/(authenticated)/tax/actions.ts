@@ -578,7 +578,7 @@ export async function getTaxSettingsAction() {
     settings = await prisma.taxSettings.create({
       data: {
         // Seller identity starts empty; it must be entered in Tax Settings before invoicing.
-        pricingMode: "EXCLUSIVE",
+        pricingMode: "INCLUSIVE",
       },
       include: {
         defaultHsn: {
@@ -615,7 +615,7 @@ export async function updateTaxSettingsAction(raw: TaxSettingsInput) {
     settings = await prisma.taxSettings.create({
       data: {
         // Seller identity starts empty; it must be entered in Tax Settings before invoicing.
-        pricingMode: "EXCLUSIVE",
+        pricingMode: "INCLUSIVE",
       },
     });
   }
@@ -694,7 +694,7 @@ export async function previewTaxAction(raw: TaxPreviewInput) {
     return { ok: false, error: "Set the registered origin state in Tax Settings first." };
   }
   const sellerStateCode = settings.sellerStateCode;
-  const pricingMode = settings?.pricingMode || "EXCLUSIVE";
+  const pricingMode = settings?.pricingMode || "INCLUSIVE";
 
   const result = calculateTax({
     unitPrice: price,

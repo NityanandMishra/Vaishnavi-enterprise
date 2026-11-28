@@ -3,6 +3,7 @@
 import { requireRole } from "@/lib/tax/auth-helper";
 import { CATALOG_WRITE_ROLES, STAFF_ROLES } from "@/lib/api-guard";
 import { prisma } from "@/lib/db";
+import { resolveHsnRateVersion } from "@/lib/tax/tax-engine";
 import { revalidatePath } from "next/cache";
 import {
   productInputSchema,
@@ -282,6 +283,11 @@ export async function getFormMetadata(categoryId?: string) {
             },
             orderBy: { displayOrder: "asc" },
           },
+          hsnMapping: {
+            include: {
+              hsn: { include: { rateVersions: { include: { slabs: true } } } },
+            },
+          },
         },
         orderBy: { name: "asc" },
       }),
@@ -305,9 +311,21 @@ export async function getFormMetadata(categoryId?: string) {
       }),
     ]);
 
+    // The HSN mapping table (spec 02) is the source of truth, not the legacy
+    // Category.hsnCode/gstRate columns. Expose the mapped code and today's rate
+    // (null for slab-rated HSNs, whose rate depends on price).
+    const categoriesWithHsn = categories.map(({ hsnMapping, ...c }) => {
+      const hsn = hsnMapping?.hsn && !hsnMapping.hsn.deletedAt ? hsnMapping.hsn : null;
+      let gstRate: number | null = null;
+      if (hsn && hsn.rateVersions.length > 0) {
+        gstRate = resolveHsnRateVersion(hsn.rateVersions).gstRate ?? null;
+      }
+      return { ...c, hsnCode: hsn?.code ?? null, gstRate };
+    });
+
     return {
       success: true,
-      categories,
+      categories: categoriesWithHsn,
       brands,
       images,
       attributes,

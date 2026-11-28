@@ -19,6 +19,7 @@ import CatalogControls from "@/components/store/CatalogControls";
 import ComingSoonTag from "@/components/store/ComingSoonTag";
 import Breadcrumbs from "@/components/store/Breadcrumbs";
 import EmptyState from "@/components/store/EmptyState";
+import { getPricingMode, priceTaxNote } from "@/lib/tax/pricing-mode";
 
 export async function generateMetadata({
   params,
@@ -30,7 +31,7 @@ export async function generateMetadata({
   });
   if (!category) return { title: "Category not found" };
   return {
-    title: `${category.name} — Vaishnavi Enterprises`,
+    title: category.name,
     description: category.description ?? `Browse ${category.name} at trade distributor prices.`,
   };
 }
@@ -116,6 +117,7 @@ export default async function CategoryPage({
     .filter((b) => b.count > 0);
 
   const wishlisted = await wishlistedProductIds(products.map((p) => p.id));
+  const taxNote = priceTaxNote(await getPricingMode());
   const hasMore = totalCount > products.length;
 
   const nextShowParams = new URLSearchParams(
@@ -196,6 +198,7 @@ export default async function CategoryPage({
               <div className="cat">
                 {products.map((product) => (
                   <ProductCard
+                    taxNote={taxNote}
                     key={product.id}
                     product={toProductCardData(product, { wishlisted: wishlisted.has(product.id) })}
                   />

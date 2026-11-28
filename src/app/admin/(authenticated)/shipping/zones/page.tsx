@@ -2,7 +2,7 @@ import React from "react";
 import { ShippingZonesManager } from "@/components/admin/shipping";
 
 export const metadata = {
-  title: "Shipping Zones & Rates | Vaishnavi Enterprises",
+  title: "Shipping Zones & Rates",
 };
 
 export default function AdminShippingZonesPage() {

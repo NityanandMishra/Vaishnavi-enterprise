@@ -19,8 +19,6 @@ import {
   Scale,
   FileText,
   MapPin,
-  Settings,
-  History,
   LogOut,
   ChevronDown,
   ChevronRight,
@@ -107,7 +105,7 @@ export default function AdminSidebar({
       id: "sales",
       label: "SALES & CRM",
       items: [
-        { href: "/admin/orders", label: "Orders", icon: ShoppingBag, badge: 12, badgeVariant: "primary" },
+        { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
         { href: "/admin/leads", label: "Solar Inquiries", icon: MessageSquare },
         { href: "/admin/coupons", label: "Coupons", icon: Tag },
         { href: "/admin/payments", label: "Payments", icon: CreditCard },
@@ -236,21 +234,6 @@ export default function AdminSidebar({
 
       {/* ── Footer ───────────────────────────────────────────────────────── */}
       <div className="p-2 border-t border-[var(--gray-800)] space-y-0.5 flex-shrink-0 bg-[var(--gray-900)]">
-        <NavLink
-          href="/admin/settings"
-          label="Settings"
-          icon={Settings}
-          isCollapsed={isCollapsed}
-          isActive={pathname.startsWith("/admin/settings")}
-        />
-        <NavLink
-          href="/admin/audit"
-          label="Audit Log"
-          icon={History}
-          isCollapsed={isCollapsed}
-          isActive={pathname.startsWith("/admin/audit")}
-        />
-
         {isCollapsed && onToggleCollapse && (
           <button
             type="button"

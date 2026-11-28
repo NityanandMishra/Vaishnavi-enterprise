@@ -56,6 +56,7 @@ export type BuyBoxVariant = {
 };
 
 interface ProductBuyBoxProps {
+  taxNote: string; // from Tax Settings pricing mode
   productId: string;
   productTitle: string;
   basePrice: number;
@@ -83,6 +84,7 @@ function matchesChoices(v: BuyBoxVariant, choices: Record<string, string>) {
 }
 
 export default function ProductBuyBox({
+  taxNote,
   productId,
   productTitle,
   basePrice,
@@ -312,12 +314,12 @@ export default function ProductBuyBox({
       <div className="border-b border-[var(--line-soft)] pb-5">
         <div className="flex items-baseline gap-3">
           <span className="text-3xl font-extrabold text-[var(--fg)] fig tracking-tight">
-            ₹{formatINR(price)}
+            {formatINR(price)}
           </span>
           {hasDiscount && (
             <>
               <span className="text-lg text-[var(--fg-quiet)] line-through fig">
-                ₹{formatINR(mrp)}
+                {formatINR(mrp)}
               </span>
               <span className="flag flag-ok font-bold text-xs">
                 {discountPct}% OFF
@@ -328,10 +330,10 @@ export default function ProductBuyBox({
 
         <div className="flex items-center gap-2 mt-1 text-xs text-[var(--fg-muted)]">
           <span className="font-semibold text-[var(--ok)]">
-            {hasDiscount ? `You save ₹${formatINR(savings)}` : "Direct distributor price"}
+            {hasDiscount ? `You save ${formatINR(savings)}` : "Direct distributor price"}
           </span>
           <span>·</span>
-          <span>Price includes 18% GST (Tax invoice provided)</span>
+          <span>{taxNote} · GST invoice provided</span>
         </div>
       </div>
 
@@ -573,7 +575,7 @@ export default function ProductBuyBox({
       <div className="sticky-buy-bar">
         <div className="min-w-0 flex-1">
           <span className="block text-lg font-extrabold text-[var(--fg)] fig leading-tight">
-            ₹{formatINR(price)}
+            {formatINR(price)}
           </span>
           <span className="block text-xs text-[var(--fg-muted)] truncate">
             {currentVariant?.title || productTitle}

@@ -7,9 +7,10 @@ import { authOptions } from "@/lib/nextauth";
 import { productCardInclude, toProductCardData } from "@/lib/catalog";
 import ProductCard from "@/components/store/ProductCard";
 import Breadcrumbs from "@/components/store/Breadcrumbs";
+import { getPricingMode, priceTaxNote } from "@/lib/tax/pricing-mode";
 
 export const metadata: Metadata = {
-  title: "Your Saved Hardware | Vaishnavi Enterprises",
+  title: "Your Saved Hardware",
   description: "Saved trade products and electrical hardware for future reference.",
 };
 
@@ -26,6 +27,7 @@ export default async function WishlistPage() {
     orderBy: { createdAt: "desc" },
     include: { product: { include: productCardInclude } },
   });
+  const taxNote = priceTaxNote(await getPricingMode());
 
   return (
     <div className="min-h-screen bg-[var(--bg)] pb-16">
@@ -65,6 +67,7 @@ export default async function WishlistPage() {
           <div className="cat">
             {items.map((item) => (
               <ProductCard
+                taxNote={taxNote}
                 key={item.id}
                 product={toProductCardData(item.product, { wishlisted: true })}
               />

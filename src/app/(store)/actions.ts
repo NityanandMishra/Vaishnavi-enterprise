@@ -450,7 +450,7 @@ export async function placeOrder(_prev: unknown, formData: FormData) {
   }
   const deliveryStateCode = getStateCodeByName(parsed.data.state, "");
   if (!deliveryStateCode) return { ok: false as const, error: "Please select a valid delivery state." };
-  const pricingMode = (taxSettings?.pricingMode || "EXCLUSIVE") as "EXCLUSIVE" | "INCLUSIVE";
+  const pricingMode = (taxSettings?.pricingMode || "INCLUSIVE") as "EXCLUSIVE" | "INCLUSIVE";
 
   const rawLines = cart.items.map((item) => ({
     item,

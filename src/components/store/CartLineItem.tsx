@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { Trash2, ImageOff, CheckCircle2 } from "lucide-react";
+import { Trash2, ImageOff, CheckCircle2, Clock } from "lucide-react";
 import { formatINR } from "@/lib/utils";
 import { updateCartItemQuantity, removeCartItem } from "@/app/(store)/actions";
 import QuantityStepper from "./QuantityStepper";
@@ -18,6 +18,9 @@ export type CartLine = {
   quantity: number;
   price: number;
   imageUrl: string | null;
+  // Availability, computed like the product page: tracked stock at 0 means sourced on demand
+  inStock?: boolean;
+  leadDays?: number;
 };
 
 /**
@@ -26,7 +29,7 @@ export type CartLine = {
  * Each line: 88px thumbnail, brand, name, selected options, availability line,
  * quantity stepper (40px controls), remove link, line total right-aligned with .num.
  */
-export default function CartLineItem({ line }: { line: CartLine }) {
+export default function CartLineItem({ line, taxNote }: { line: CartLine; taxNote: string }) {
   const [quantity, setQuantity] = useState(line.quantity);
   const [isPending, startTransition] = useTransition();
 
@@ -88,10 +91,19 @@ export default function CartLineItem({ line }: { line: CartLine }) {
             )}
 
             {/* Availability Line (§6.5) */}
-            <div className="flex items-center gap-1.5 mt-1.5 text-xs text-[var(--ok)] font-medium">
-              <CheckCircle2 size={13} />
-              <span>In stock · Dispatches in 24–48 hours</span>
-            </div>
+            {line.inStock === false ? (
+              <div className="flex items-center gap-1.5 mt-1.5 text-xs text-[var(--ask)] font-medium">
+                <Clock size={13} />
+                <span>
+                  Arranged in {line.leadDays ?? 5}–{(line.leadDays ?? 5) + 2} days
+                </span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5 mt-1.5 text-xs text-[var(--ok)] font-medium">
+                <CheckCircle2 size={13} />
+                <span>In stock · Dispatches in 24–48 hours</span>
+              </div>
+            )}
           </div>
 
           <button
@@ -109,15 +121,15 @@ export default function CartLineItem({ line }: { line: CartLine }) {
           <div className="flex items-center gap-2">
             <QuantityStepper value={quantity} onChange={changeQuantity} disabled={isPending} />
             <span className="text-xs text-[var(--fg-quiet)]">
-              @ ₹{formatINR(line.price)} / unit
+              @ {formatINR(line.price)} / unit
             </span>
           </div>
 
           <div className="text-right">
             <span className="text-base sm:text-lg font-extrabold text-[var(--fg)] fig block">
-              ₹{formatINR(line.price * quantity)}
+              {formatINR(line.price * quantity)}
             </span>
-            <span className="text-[11px] text-[var(--fg-quiet)]">Excl. GST</span>
+            <span className="text-[11px] text-[var(--fg-quiet)]">{taxNote}</span>
           </div>
         </div>
       </div>

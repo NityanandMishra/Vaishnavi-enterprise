@@ -6,7 +6,7 @@ import Breadcrumbs from "@/components/store/Breadcrumbs";
 import SolarCalculator from "@/components/store/SolarCalculator";
 
 export const metadata: Metadata = {
-  title: "Solar Solutions & PM Surya Ghar Calculator | Vaishnavi Enterprises",
+  title: "Solar Solutions & PM Surya Ghar Calculator",
   description:
     "Calculate PM Surya Ghar Muft Bijli Yojana rooftop solar subsidy, electricity bill savings, and book free site survey in Suriyawan, Bhadohi and Eastern UP.",
 };

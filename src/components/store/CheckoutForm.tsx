@@ -17,6 +17,8 @@ import {
   Loader2,
 } from "lucide-react";
 import { cn, formatINR } from "@/lib/utils";
+import { INDIAN_STATES as GST_STATES } from "@/lib/tax/indian-states";
+import { priceTaxNote, type PricingMode } from "@/lib/tax/pricing-labels";
 import { placeOrder, validateCoupon, checkPincode } from "@/app/(store)/actions";
 
 type SummaryLine = {
@@ -28,43 +30,23 @@ type SummaryLine = {
   imageUrl: string | null;
 };
 
-const INDIAN_STATES = [
+// Every state/UT from the GST state table (excluding legacy and "Other Territory" codes), UP first
+const DELIVERY_STATES = [
   "Uttar Pradesh",
-  "Maharashtra",
-  "Delhi",
-  "Bihar",
-  "Madhya Pradesh",
-  "Rajasthan",
-  "Haryana",
-  "Punjab",
-  "Gujarat",
-  "West Bengal",
-  "Karnataka",
-  "Tamil Nadu",
-  "Telangana",
-  "Andhra Pradesh",
-  "Odisha",
-  "Chhattisgarh",
-  "Jharkhand",
-  "Uttarakhand",
-  "Himachal Pradesh",
-  "Assam",
-  "Kerala",
-  "Goa",
-  "Jammu & Kashmir",
-] as const;
+  ...GST_STATES.filter((st) => !["09", "28", "97"].includes(st.code))
+    .map((st) => st.name)
+    .sort((x, y) => x.localeCompare(y)),
+];
 
 export default function CheckoutForm({
   lines,
   subtotal,
-  gst: initialGst,
-  total: initialTotal,
+  pricingMode,
   defaultName,
 }: {
   lines: SummaryLine[];
   subtotal: number;
-  gst: number;
-  total: number;
+  pricingMode: PricingMode;
   defaultName: string;
 }) {
   const [payment, setPayment] = useState<"RAZORPAY" | "COD">("RAZORPAY");
@@ -135,8 +117,7 @@ export default function CheckoutForm({
     }
   }
 
-  async function handleApplyCoupon(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleApplyCoupon() {
     if (!couponCode.trim()) return;
     setCouponError(null);
     setCouponLoading(true);
@@ -167,9 +148,10 @@ export default function CheckoutForm({
 
   // Dynamic calculations
   const discountAmount = appliedCoupon ? appliedCoupon.discount : 0;
-  const taxableSubtotal = Math.max(0, subtotal - discountAmount);
-  const dynamicGst = Math.round(taxableSubtotal * 0.18);
-  const dynamicTotal = taxableSubtotal + dynamicGst;
+  // Matches placeOrder: tax-inclusive total = items − discount (delivery is free). In
+  // tax-exclusive mode GST is added per item at placement and shown on the invoice.
+  const dynamicTotal = Math.max(0, subtotal - discountAmount);
+  const taxNote = priceTaxNote(pricingMode);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -234,7 +216,7 @@ export default function CheckoutForm({
               </p>
             </div>
             <p className="text-sm font-bold text-[var(--fg)] whitespace-nowrap fig">
-              ₹{formatINR(line.price * line.quantity)}
+              {formatINR(line.price * line.quantity)}
             </p>
           </li>
         ))}
@@ -261,7 +243,7 @@ export default function CheckoutForm({
             </button>
           </div>
         ) : (
-          <form onSubmit={handleApplyCoupon} className="space-y-2">
+          <div className="space-y-2">
             <div className="flex gap-2">
               <div className="relative flex-1">
                 <Tag size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--fg-quiet)]" />
@@ -272,12 +254,20 @@ export default function CheckoutForm({
                     setCouponCode(e.target.value.toUpperCase());
                     setCouponError(null);
                   }}
+                  onKeyDown={(e) => {
+                    // Enter applies the coupon; it must never submit the order
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleApplyCoupon();
+                    }
+                  }}
                   placeholder="Coupon code"
                   className="w-full h-10 pl-9 pr-3 uppercase font-mono text-xs border border-[var(--line)] rounded bg-[var(--surface)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
               <button
-                type="submit"
+                type="button"
+                onClick={handleApplyCoupon}
                 disabled={couponLoading || !couponCode.trim()}
                 className="act act-ink h-10 px-4 text-xs font-bold uppercase tracking-wider disabled:opacity-50"
               >
@@ -290,20 +280,20 @@ export default function CheckoutForm({
                 <AlertCircle size={13} /> {couponError}
               </p>
             )}
-          </form>
+          </div>
         )}
       </div>
 
       <dl className="space-y-2.5 text-sm pt-4 border-t border-[var(--line-soft)]">
         <div className="flex justify-between">
-          <dt className="text-[var(--fg-muted)]">Subtotal</dt>
-          <dd className="font-semibold text-[var(--fg)] fig">₹{formatINR(subtotal)}</dd>
+          <dt className="text-[var(--fg-muted)]">Items</dt>
+          <dd className="font-semibold text-[var(--fg)] fig">{formatINR(subtotal)}</dd>
         </div>
 
         {appliedCoupon && (
           <div className="flex justify-between text-[var(--ok)] font-medium">
             <dt>Coupon Discount ({appliedCoupon.code})</dt>
-            <dd className="font-bold fig">-₹{formatINR(discountAmount)}</dd>
+            <dd className="font-bold fig">-{formatINR(discountAmount)}</dd>
           </div>
         )}
 
@@ -315,15 +305,20 @@ export default function CheckoutForm({
           <dd className="font-bold text-[var(--ok)]">FREE</dd>
         </div>
 
-        <div className="flex justify-between">
-          <dt className="text-[var(--fg-muted)]">GST (18% included)</dt>
-          <dd className="font-semibold text-[var(--fg)] fig">₹{formatINR(dynamicGst)}</dd>
-        </div>
+        {pricingMode === "EXCLUSIVE" && (
+          <div className="flex justify-between">
+            <dt className="text-[var(--fg-muted)]">GST</dt>
+            <dd className="text-xs text-[var(--fg-muted)]">Added per item, shown on your invoice</dd>
+          </div>
+        )}
 
         <div className="flex justify-between pt-3 border-t border-[var(--line-soft)] items-baseline">
-          <dt className="text-base font-bold text-[var(--fg)]">Total Payable</dt>
+          <dt className="text-base font-bold text-[var(--fg)]">
+            Order Total
+            <span className="block text-xs font-medium text-[var(--fg-quiet)]">{taxNote}</span>
+          </dt>
           <dd className="text-2xl font-black text-[var(--fg)] fig tracking-tight">
-            ₹{formatINR(dynamicTotal)}
+            {formatINR(dynamicTotal)}
           </dd>
         </div>
       </dl>
@@ -468,7 +463,7 @@ export default function CheckoutForm({
                 required
                 className="w-full min-h-[48px] px-3 bg-[var(--surface)] border border-[var(--line)] rounded text-sm text-[var(--fg)] focus:outline-none focus:border-[var(--accent)]"
               >
-                {INDIAN_STATES.map((st) => (
+                {DELIVERY_STATES.map((st) => (
                   <option key={st} value={st}>
                     {st}
                   </option>
@@ -628,7 +623,7 @@ export default function CheckoutForm({
             Total to Pay
           </span>
           <span className="text-xl font-black text-[var(--fg)] fig">
-            ₹{formatINR(dynamicTotal)}
+            {formatINR(dynamicTotal)}
           </span>
         </div>
         {placeOrderButton}

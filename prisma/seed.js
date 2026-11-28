@@ -494,9 +494,12 @@ async function main() {
   // 5f. Seed Tax Settings
   await prisma.taxSettings.create({
     data: {
-      sellerStateCode: "27", // Maharashtra
-      sellerGstin: "27AABCV1234K1Z5",
-      pricingMode: "EXCLUSIVE",
+      // Owner-supplied facts; GSTIN, address, city, phone and email are entered in
+      // Admin → Tax Settings (invoicing is blocked until they are).
+      sellerLegalName: "Vaishnavi Enterprises",
+      sellerStateCode: "09", // Uttar Pradesh
+      sellerPincode: "221404",
+      pricingMode: "INCLUSIVE", // Amazon-style: shown price includes GST
       defaultHsnId: hsn8536.id,
     },
   });

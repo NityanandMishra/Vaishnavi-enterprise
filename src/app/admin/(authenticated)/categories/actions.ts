@@ -9,6 +9,8 @@ export async function getCategories() {
   try {
     await requireRole(STAFF_ROLES);
     const categories = await prisma.category.findMany({
+      // Soft-deleted categories (spec 00 D-09) are hidden; there is no restore screen.
+      where: { deletedAt: null },
       include: {
         image: true,
         parent: {
@@ -18,6 +20,7 @@ export async function getCategories() {
           },
         },
         children: {
+          where: { deletedAt: null },
           select: {
             id: true,
             name: true,
@@ -25,7 +28,7 @@ export async function getCategories() {
         },
         _count: {
           select: {
-            products: true,
+            products: { where: { deletedAt: null } },
           },
         },
       },

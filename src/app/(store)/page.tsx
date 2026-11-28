@@ -21,6 +21,7 @@ import { productCardInclude, toProductCardData, wishlistedProductIds } from "@/l
 import ProductCard from "@/components/store/ProductCard";
 import TrustStrip from "@/components/store/TrustStrip";
 import { ownerWhatsAppUrl } from "@/lib/utils";
+import { getPricingMode, priceTaxNote } from "@/lib/tax/pricing-mode";
 
 // Category icon map for the 9 confirmed trade departments
 const categoryIcons: Record<string, any> = {
@@ -59,6 +60,7 @@ export default async function HomePage() {
   ]);
 
   const wishlisted = await wishlistedProductIds(popularProducts.map((p) => p.id));
+  const taxNote = priceTaxNote(await getPricingMode());
 
   return (
     <>
@@ -167,6 +169,7 @@ export default async function HomePage() {
           <div className="cat">
             {popularProducts.map((product) => (
               <ProductCard
+                taxNote={taxNote}
                 key={product.id}
                 product={toProductCardData(product, { wishlisted: wishlisted.has(product.id) })}
               />

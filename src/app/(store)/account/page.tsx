@@ -27,7 +27,7 @@ import EmptyState from "@/components/store/EmptyState";
 import AddressManager from "@/components/store/AddressManager";
 import ProfileManager from "@/components/store/ProfileManager";
 
-export const metadata: Metadata = { title: "My Account — Vaishnavi Enterprises" };
+export const metadata: Metadata = { title: "My Account" };
 
 const TABS = [
   { value: "orders", label: "Order History", icon: Package },

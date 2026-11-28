@@ -2,7 +2,7 @@ import React, { Suspense } from "react";
 import { ShippingCalculator } from "@/components/admin/shipping";
 
 export const metadata = {
-  title: "Rate Calculator | Vaishnavi Enterprises",
+  title: "Rate Calculator",
 };
 
 export default function AdminShippingCalculatorPage() {
