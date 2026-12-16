@@ -557,7 +557,7 @@ export default function CheckoutForm({
               </div>
               <div>
                 <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
-                  UPI (PhonePe, GPay, Paytm), Credit/Debit Cards, or Net Banking. Instant digital receipt.
+                  UPI (PhonePe, GPay, Paytm), Credit/Debit Cards, or Net Banking. We confirm your order once the payment is received.
                 </p>
               </div>
             </label>

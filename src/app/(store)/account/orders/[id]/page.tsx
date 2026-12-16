@@ -588,8 +588,16 @@ export default async function OrderDetailPage({ params }: { params: { id: string
                 <p className="font-bold text-slate-900">
                   {order.paymentMethod === "COD"
                     ? "Cash on Delivery (Pending Courier Handover)"
-                    : "Direct Online Settlement"}
+                    : order.paymentStatus === "PENDING"
+                      ? "Online payment: awaiting confirmation"
+                      : "Online payment"}
                 </p>
+                {order.paymentMethod !== "COD" && order.paymentStatus === "PENDING" && (
+                  <p className="text-slate-600">
+                    We have not received a payment confirmation for this order yet. We will
+                    contact you before it is processed.
+                  </p>
+                )}
                 <p className="text-slate-600">
                   Payment Status: <strong>{order.paymentStatus}</strong> · Amount:{" "}
                   <strong>{formatINR(order.totalAmount)}</strong>
