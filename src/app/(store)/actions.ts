@@ -603,8 +603,10 @@ export async function placeOrder(_prev: unknown, formData: FormData) {
     }
   }
 
+  // Nothing has been paid at placement, whatever the method. An online order becomes PAID
+  // only when a verified gateway webhook records the capture (payment-service.ts).
   const initialStatus = parsed.data.paymentMethod === "COD" ? "CONFIRMED" : "PENDING";
-  const initialPaymentStatus = parsed.data.paymentMethod === "COD" ? "PENDING" : "PAID";
+  const initialPaymentStatus = "PENDING";
   const initialSlaDueAt = calculateSlaDueAt(initialStatus);
 
   const order = await prisma.order.create({
@@ -627,8 +629,8 @@ export async function placeOrder(_prev: unknown, formData: FormData) {
       cessAmount: roundPaisa(lines.reduce((s, l) => s + l.cessAmount, 0)),
       taxAmount: roundPaisa(totalLineTaxes),
       totalAmount: finalTotal,
-      paidAmount: parsed.data.paymentMethod === "COD" ? 0 : finalTotal,
-      balanceAmount: parsed.data.paymentMethod === "COD" ? finalTotal : 0,
+      paidAmount: 0,
+      balanceAmount: finalTotal,
       deliveryStateCode,
       deliveryZone: deliveryStateCode === "09" ? "UP" : "PAN_INDIA",
       shippingAddress: JSON.stringify(parsed.data),
